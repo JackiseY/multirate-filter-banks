@@ -6,7 +6,9 @@
 
 ## How does a path map to frequency?
 
-![Eight binary paths highlighted in order of their first passband. Each selects a pair of mirrored bands.](media/filter-banks.gif)
+![A highlighted route through the binary tree and its cumulative magnitude response after each of three stages.](media/filter-banks.gif)
+
+The highlighted route on the left identifies a channel. On the right, each trace shows the cumulative magnitude response for the corresponding path prefix from 0 to π radians per sample. The final trace shows the equivalent analysis filter.
 
 Each bit selects one of two complementary filters. The three stages evaluate those responses at ω, 2ω and 4ω. Moving from zero to π/2 visits channels **7, 6, 4, 5, 1, 0, 2, 3**. From π/2 to π the order reverses. The animation highlights both passbands of each path using an 8192-point FFT.
 
