@@ -10,7 +10,7 @@ M = 4;
 disp('A*A.'' ='); disp(A*A.');
 disp('A.''*A ='); disp(A.'*A);
 
-%% (ii) time-domain PR conditions (KeyNotes Part 2), g_k[n] = h_k[-n]
+%% (ii) time-domain PR conditions (KeyNotes Part 2), causal g_k[n] = h_k[3-n]
 n  = 0:M-1;
 Rd = zeros(1,2*M-1);  Ra = zeros(M-1,2*M-1);
 for k = 1:M
@@ -52,6 +52,11 @@ for m = 0:Nb-1
 end
 ye = ye(M + (0:Lx-1));
 fprintf('efficient : max|y - 84x| = %g\n', max(abs(ye - 84*x)));
+
+assert(max(abs(Ra(:))) < 1e-10);
+assert(max(abs(Ze(:) - Zd(:))) < 1e-10);
+assert(max(abs(yd - 84*x)) < 1e-10);
+assert(max(abs(ye - 84*x)) < 1e-10);
 
 %% Frequency responses: 
 Nfft = 1024;  wg = (-Nfft/2:Nfft/2-1)*2*pi/Nfft;

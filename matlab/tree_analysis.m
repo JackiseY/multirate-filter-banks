@@ -3,7 +3,8 @@ clear; close all;
 
 %% Prototype filters (ideal, truncated to |n|<=Nh)
 Nh = 200;  n = -Nh:Nh;
-p  = sin(pi*n/4)./(pi*n);   p(n==0) = 1/4;   
+p = zeros(size(n)); p(n==0) = 1/4;
+nz = n~=0; p(nz) = sin(pi*n(nz)/4)./(pi*n(nz));   
 h0 = 2*cos(pi*n/2).*p;                        
 h1 = double(n==0) - h0;                        
 
@@ -29,9 +30,10 @@ for k = 0:7
     labC{k+1} = sprintf('H_%d(\\omega) [%d%d%d]', k, a, b, c);
 end
 
-%% Check: sum_k H_k = (H0+H1)^3 = 1  ->  sum_k h_k[n] = delta[n - n0]
+%% The three complementary sums give delays Nh, 2*Nh and 4*Nh.
 hsum = sum(cat(1, hk{:}), 1);
-[~, i0] = max(abs(hsum));  hsum(i0) = hsum(i0) - 1;
+[~, i0] = max(abs(hsum));  assert(i0-1 == 7*Nh); hsum(i0) = hsum(i0) - 1;
+assert(max(abs(hsum)) < 1e-12);
 fprintf('max |sum_k h_k - delta| = %g\n', max(abs(hsum)));   
 
 %% Part C: eight equivalent analysis filters

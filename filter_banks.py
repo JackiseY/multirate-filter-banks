@@ -20,22 +20,30 @@ def tree(low, high):
 
 def analysis_tree():
     n = np.arange(-200, 201)
-    low = .5*np.cos(np.pi*n/2)*np.sinc(n/4)
-    filters = tree(low, (n==0)-low)
+    band = .5*np.cos(np.pi*n/2)*np.sinc(n/4)
+    filters = tree(band, (n==0)-band)
     np.testing.assert_allclose(filters.sum(0), np.arange(filters.shape[1])==1400, atol=1e-12)
     return filters
 
 def prototype(length, beta):
     if beta is None:
+        if length != 2:
+            raise ValueError("The Haar prototype has two taps")
         return np.ones(2)/np.sqrt(2)
+    if length <= 0 or length % 2 or not 0 < beta <= 1:
+        raise ValueError("Expected a positive even length and roll-off in (0, 1]")
     t = np.arange(length) - (length-1)/2
-    # The two particular roll-offs here have no singular samples.
+    # The supplied designs do not sample the removable singularities.
+    if np.any(np.isclose(2 * beta * np.abs(t), 1)):
+        raise ValueError("This prototype would sample a singular point of the expression")
     numerator = 2*beta*np.cos((1+beta)*np.pi*t/2) + np.sin((1-beta)*np.pi*t/2)/t
     return np.sqrt(2)*numerator/(np.pi*(1-4*beta**2*t**2))
 
 def synthesize(x, h):
     """Critically sampled direct bank with time-reversed synthesis."""
     m, length = h.shape
+    if not len(x) or not m or not length:
+        raise ValueError("Expected a nonempty signal and filters")
     out = np.zeros(len(x)+2*(length-1))
     for row in h:
         subband = np.convolve(x,row)[::m]

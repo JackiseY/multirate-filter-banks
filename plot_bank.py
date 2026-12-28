@@ -10,7 +10,7 @@ def main():
     labels = np.argmax(response[:,128::256],axis=0)
     assert len(set(labels[:8])) == 8
     np.testing.assert_array_equal(labels,labels[::-1])
-    print('Passbands from 0 to pi:', labels)
+    print('Dominant channels at interval midpoints from 0 to pi:', labels)
     fig, axes = plt.subplots(8,1,figsize=(11,8),sharex=True,layout='constrained')
     for k,ax in zip(labels[:8],axes):
         ax.plot(w,response[k],color='#00766d',lw=1.2)
@@ -18,7 +18,7 @@ def main():
         ax.yaxis.label.set_rotation(0)
         ax.yaxis.labelpad = 25
         ax.grid(alpha=.18)
-    axes[0].set_title('Eight paths ordered by first passband')
+    axes[0].set_title('Eight paths ordered by first dominant interval')
     axes[-1].set_xlabel('Angular frequency / π')
     fig.savefig(Path(__file__).parent/'results/responses.png',dpi=150)
 
