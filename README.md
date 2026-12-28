@@ -1,2 +1,41 @@
-# multirate-filter-banks
-Multirate DSP in MATLAB and Python. From two-channel trees to eight subbands, with alias cancellation and delay-aligned reconstruction checks.
+# Multirate signal processing and filter banks
+
+**Jingbo Yue · Purdue University · ECE 538 · Fall 2026**
+
+[Technical brief (PDF)](docs/filter-banks.pdf) · [MATLAB scripts](matlab/) · [NumPy results](results/numpy-check.csv)
+
+## How does a path map to frequency?
+
+![Eight binary paths highlighted in order of their first passband. Each selects a pair of mirrored bands.](media/filter-banks.gif)
+
+Each bit selects one of two complementary filters. The three stages evaluate those responses at ω, 2ω and 4ω. Moving from zero to π/2 visits channels **7, 6, 4, 5, 1, 0, 2, 3**. From π/2 to π the order reverses. The animation highlights both passbands of each path using an 8192-point FFT.
+
+[Tree analysis](matlab/tree_analysis.m) constructs eight equivalent filters by convolving the three stages after inserting zeros. Their sum is a unit impulse delayed by 1,400 samples. This checks the analysis tree alone. Reconstruction after decimation requires a separate test.
+
+## How accurately can the bank reconstruct the input?
+
+[Reconstruction](matlab/reconstruction.m) compares Haar and two truncated square-root raised-cosine (SRRC) designs. Each branch keeps every eighth sample. Synthesis upsamples and applies time-reversed filters. For prototype length L, the effective filter has 7(L − 1) + 1 taps. After removing the delay, the metric is the L2 norm of the residual divided by the L2 norm of the input.
+
+| Design | Roll-off | Delay in samples | MATLAB course record | Independent NumPy run |
+|---|---:|---:|---:|---:|
+| Haar, 2 taps | — | 7 | Roundoff | Roundoff |
+| SRRC, 32 taps | 0.35 | 217 | 0.5827% | 0.5221% |
+| SRRC, 48 taps | 0.10 | 329 | 0.7022% | 0.5701% |
+
+The two runs each use 128 Gaussian samples and seed 538. MATLAB and NumPy generate different sequences. The MATLAB column comes from the original course report. The accompanying reconstruction script adapts that experiment. The longer SRRC design had sharper transitions and higher error on these inputs. Length and roll-off changed together, so these observations cannot isolate either effect.
+
+A [four-channel example](matlab/orthogonal_bank.m) compares convolution and decimation against block matrix multiplication. The filter matrix satisfies AᵀA = 84I. After delay alignment and division by 84, the two implementations recover the signal to floating-point precision.
+
+## Run the numerical checks
+
+```sh
+python -m pip install -r requirements.txt
+python filter_banks.py
+python plot_bank.py
+```
+
+The first program tests the impulse sum, orthogonality, block equivalence and reconstruction error. It writes relative errors as fractions in `results/numpy-check.csv`. The second plots all eight responses in `results/responses.png`. To run MATLAB, change to the `matlab` folder and run `tree_analysis`, `orthogonal_bank` and `reconstruction` separately.
+
+## Attribution
+
+The [MIT license](LICENSE) covers original code. The technical brief and graphics are outside this grant. [xlabel_pi_fractions.m](matlab/xlabel_pi_fractions.m) retains Michael Heinz’s 2024 MIT license and copyright notice.

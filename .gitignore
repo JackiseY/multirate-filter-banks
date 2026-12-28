@@ -1,0 +1,7 @@
+*.asv
+*.fig
+*.mat
+.venv/
+__pycache__/
+.DS_Store
+results/responses.png

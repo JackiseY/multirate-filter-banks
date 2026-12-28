@@ -1,0 +1,4 @@
+design,taps,rolloff,delay_samples,relative_l2_error
+Haar,2,,7,5.5657376346e-16
+SRRC-32,32,0.35,217,0.00522071001603
+SRRC-48,48,0.1,329,0.00570100419804
