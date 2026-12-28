@@ -1,10 +1,26 @@
 """Independent structure checks, without the proprietary MATLAB runtime."""
+from io import BytesIO
 import unittest
+
+from verify_matlab import REFERENCE, verify
 import numpy as np
 from filter_banks import DESIGNS, analysis_tree, orthogonal, prototype, synthesize, tree
 
 
 class TestBanks(unittest.TestCase):
+    def test_matlab_magnitudes(self):
+        self.assertEqual(len(verify()), 14)
+
+    def test_one_bad_bin_is_detected(self):
+        with np.load(REFERENCE, allow_pickle=False) as data:
+            arrays = dict(data)
+        arrays["paths"][5, 1234] += 1e-9
+        altered = BytesIO()
+        np.savez(altered, **arrays)
+        altered.seek(0)
+        with self.assertRaisesRegex(AssertionError, "path 101, bin 1234"):
+            verify(altered)
+
     def test_analysis_tree(self):
         h = analysis_tree()
         impulse = np.zeros(2801)

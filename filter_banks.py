@@ -18,10 +18,14 @@ def tree(low, high):
                                  expand(branches[c], 4))
                      for a,b,c in product(range(2), repeat=3)])
 
-def analysis_tree():
+def analysis_pair():
+    """401-tap complementary filters used in both stage and path checks."""
     n = np.arange(-200, 201)
     band = .5*np.cos(np.pi*n/2)*np.sinc(n/4)
-    filters = tree(band, (n==0)-band)
+    return band, (n==0)-band
+
+def analysis_tree():
+    filters = tree(*analysis_pair())
     np.testing.assert_allclose(filters.sum(0), np.arange(filters.shape[1])==1400, atol=1e-12)
     return filters
 
